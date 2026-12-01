@@ -13,6 +13,5 @@ base de datos MariaDB/PostgreSQL, repositorio de logs centralizado, archivos de 
 ## Tareas
 ### 1. Definición del Inventario de Datos y Estrategia 3-2-1 (Fase de Diseño)
 #### Identificación y Clasificación de Datos:
-- Explicad cómo vuestra solución cumple las premisas del modelo: 3 copias de seguridad, en 2 soportes o medios distintos (disco local + almacenamiento en red/NAS),
-con al menos 1 copia custodiada fuera de sitio ( offsite ) o cifrada e inmutable.
+- Especificad qué archivos y directorios de vuestro proyecto son críticos (ej. bases de datos en /var/lib/mysql, sitios web en /var/www/html, configuraciones en /etc/, certificados TLS).
 - Determinación de la frecuencia de respaldo según el ritmo de cambio de los datos (diario, semanal, mensual).
