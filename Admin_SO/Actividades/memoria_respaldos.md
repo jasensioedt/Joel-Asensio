@@ -22,12 +22,6 @@ La base de datos no la copio desde `/var/lib/mysql`, porque con el servicio ence
 - 2 soportes: el disco del servidor y Mega.
 - 1 fuera del servidor: la de Mega, que además está cifrada.
 
-```mermaid
-flowchart LR
-    A[Servidor: web, base de datos y /etc] -->|restic backup| B[Repositorio local /srv/restic-repo]
-    B -->|restic copy con rclone| C[Repositorio en Mega]
-    B -->|restic restore| D[/tmp/restore_test]
-```
 
 ## Instalar los paquetes
 
