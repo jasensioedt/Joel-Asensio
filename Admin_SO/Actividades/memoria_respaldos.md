@@ -1,3 +1,4 @@
+Joel Asensio
 # Copias de seguridad con la estrategia 3-2-1
 
 Una copia de seguridad (backup) es un duplicado de los datos para poder recuperarlos si se pierden o se estropean. La estrategia 3-2-1 dice que hay que tener 3 copias de los datos, en 2 sitios distintos y con 1 de ellas fuera del servidor.
