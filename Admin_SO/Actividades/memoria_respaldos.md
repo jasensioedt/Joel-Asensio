@@ -137,7 +137,6 @@ restic -r rclone:practica:restic-backup snapshots
 Creo un servicio que ejecuta el script y un temporizador que lo lanza todos los días a las 02:00. Con `Persistent=true`, si el servidor estaba apagado a esa hora, la copia se hace cuando se enciende.
 
 ```bash
-cat > /etc/systemd/system/proyecto-backup.service <<'EOF'
 [Unit]
 Description=Copia de seguridad con Restic
 Wants=network-online.target
@@ -157,9 +156,6 @@ Persistent=true
 
 [Install]
 WantedBy=timers.target
-EOF
-systemctl daemon-reload
-systemctl enable --now proyecto-backup.timer
 ```
 
 Pruebo que el servicio funciona y miro cuándo se ejecutará la próxima vez.
