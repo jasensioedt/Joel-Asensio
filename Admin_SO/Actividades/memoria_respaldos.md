@@ -1,4 +1,3 @@
-Joel Asensio
 # Copias de seguridad con la estrategia 3-2-1
 
 Una copia de seguridad (backup) es un duplicado de los datos para poder recuperarlos si se pierden o se estropean. La estrategia 3-2-1 dice que hay que tener 3 copias de los datos, en 2 sitios distintos y con 1 de ellas fuera del servidor.
@@ -45,6 +44,8 @@ curl https://rclone.org/install.sh | bash
 
 Creo una web sencilla y una base de datos con una tabla, para tener algo que copiar y luego borrar.
 
+![Datos de prueba](../img/respaldos/crear_datos.png)
+
 ```bash
 echo "<h1>Web de prueba</h1>" > /var/www/html/index.html
 mariadb -e "CREATE DATABASE tienda; CREATE TABLE tienda.productos (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(50)); INSERT INTO tienda.productos (nombre) VALUES ('teclado'),('raton'),('monitor');"
@@ -53,7 +54,9 @@ mariadb -e "SELECT * FROM tienda.productos;"
 
 ## Configurar la nube
 
-Con `rclone config` creo un remoto nuevo que se llama `practica`, de tipo `mega`, con mi usuario y contraseña. Después compruebo que conecta con `lsd`. Los dos puntos del final son necesarios.
+Con `rclone config` creo un remoto nuevo que se llama `practica`, de tipo `mega`, con mi usuario y contraseña. Después compruebo que conecta con `lsd`.
+
+![Configuración de rclone](../img/respaldos/rclone_config.png)
 
 ```bash
 rclone config
@@ -86,7 +89,6 @@ restic -r rclone:practica:restic-backup init --from-repo /srv/restic-repo --from
 El script hace el volcado de la base de datos, copia todo al repositorio local, lo copia a la nube y borra los snapshots viejos. Me quedo con 7 diarios, 4 semanales y 6 mensuales.
 
 ```bash
-cat > /usr/local/bin/backup.sh <<'EOF'
 #!/bin/bash
 set -e
 export RESTIC_PASSWORD_FILE=/root/.restic-pass
@@ -100,15 +102,13 @@ restic -r $R copy --from-repo $L --from-password-file $RESTIC_PASSWORD_FILE
 for r in $L $R; do
     restic -r $r forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
 done
-EOF
-chmod 700 /usr/local/bin/backup.sh
 ```
 
 ## Primera copia
 
-Ejecuto el script. Como es la primera vez, guarda todos los ficheros.
+Ejecuto el script. Como es la primera vez, guarda todos los ficheros. En Mega aparece la carpeta `restic-backup` con el repositorio cifrado (`data`, `index`, `keys`, `locks`, `snapshots` y `config`).
 
-![Primera copia](../img/backups/01-primera-copia.png)
+![Primera copia](../img/respaldos/primera_copia.png)
 
 ```bash
 /usr/local/bin/backup.sh
@@ -116,9 +116,9 @@ Ejecuto el script. Como es la primera vez, guarda todos los ficheros.
 
 ## Copia incremental
 
-Añado una línea a la web y un producto a la base de datos, y vuelvo a ejecutar el script. Ahora `Added to the repository` es mucho más pequeño que antes, porque solo guarda lo que ha cambiado.
+Añado una línea a la web y un producto a la base de datos, y vuelvo a ejecutar el script. Restic solo guarda lo que ha cambiado. Al final aplica la política de retención y se queda con los 2 snapshots, y después se comprueba el repositorio de la nube.
 
-![Copia incremental](../img/backups/02-incremental.png)
+![Copia incremental](../img/respaldos/segunda_copia.png)
 
 ```bash
 echo "<p>Cambio de prueba</p>" >> /var/www/html/index.html
@@ -130,7 +130,7 @@ mariadb -e "INSERT INTO tienda.productos (nombre) VALUES ('altavoces');"
 
 Miro los snapshots de los dos repositorios. En cada uno hay 2.
 
-![Snapshots](../img/backups/03-snapshots.png)
+![Snapshots](../img/respaldos/snapshots.png)
 
 ```bash
 restic -r /srv/restic-repo snapshots
@@ -169,8 +169,6 @@ systemctl enable --now proyecto-backup.timer
 
 Pruebo que el servicio funciona y miro cuándo se ejecutará la próxima vez.
 
-![Próxima ejecución](../img/backups/04-timer.png)
-
 ```bash
 systemctl start proyecto-backup.service
 systemctl status proyecto-backup.service
@@ -189,7 +187,7 @@ mariadb -e "DROP TABLE tienda.productos;"
 
 Restauro el último snapshot en `/tmp/restore_test`, que es una carpeta temporal, para ver que el contenido está bien antes de tocar nada. Con `cat` veo la web y con `grep` los datos de la tabla.
 
-![Restauración](../img/backups/05-restauracion.png)
+![Restauración](../img/respaldos/restauracion.png)
 
 ```bash
 restic -r /srv/restic-repo restore latest --target /tmp/restore_test
@@ -209,7 +207,7 @@ mariadb -e "SELECT * FROM tienda.productos;"
 
 Para terminar, compruebo con `restic check` que los dos repositorios están bien. En los dos tiene que salir `no errors were found`.
 
-![Check](../img/backups/06-check.png)
+![Check](../img/respaldos/check.png)
 
 ```bash
 restic -r /srv/restic-repo check
